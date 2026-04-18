@@ -1,0 +1,229 @@
+/* Make page truly full screen */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Main container */
+.home-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hero (top section) */
+.hero {
+  text-align: center;
+  padding: 60px 20px 30px;
+  background: #0f172a; /* dark navy */
+  color: white;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: bold;
+}
+
+.hero-subtitle {
+  margin-top: 10px;
+  font-size: 1.2rem;
+  color: #cbd5f5;
+}
+
+/* Split layout */
+.split-container {
+  flex: 1;
+  display: flex;
+}
+
+/* Panels */
+.split {
+  flex: 1;            
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* LEFT (Create) */
+.left {
+  background: #4f46e5; /* strong indigo */
+  color: white;
+}
+
+.left:hover {
+  background: #4338ca;
+}
+
+/* RIGHT (Browse) */
+.right {
+  background: #f9fafb; /* clean light */
+  color: #111827;
+}
+
+.right:hover {
+  background: #e5e7eb;
+}
+
+.right h2 {
+  color: #111827; /* blue accent */
+}
+
+/* Titles */
+.split h2 {
+  font-size: 2.2rem;
+  margin-bottom: 20px;
+}
+
+/* Bullets */
+.split ul {
+  padding-left: 20px;
+  margin-bottom: 30px;
+}
+
+.split li {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+}
+
+/* Buttons */
+.split-btn {
+  width: 240px;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* Button styles */
+.primary-btn {
+  background: white;
+  color: #4f46e5;
+  font-weight: 600;
+}
+
+.primary-btn:hover {
+  background: #e0e7ff;
+}
+
+.secondary-btn {
+  background: black;
+  color: #dfdfdf;
+}
+
+.secondary-btn:hover {
+  background: #374151;
+}
+
+/* Page background */
+.form-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4f6fb;
+  padding: 40px 20px;
+}
+
+/* Card */
+.form-card {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Titles */
+.form-card h2 {
+  margin-bottom: 5px;
+  color: #242424;
+}
+
+.form-card h3 {
+  margin-top: 25px;
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+  color: #242424;
+}
+
+.subtitle {
+  color: #6b7280;
+  margin-bottom: 20px;
+}
+
+/* Inputs */
+form input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+}
+
+form input:focus {
+  outline: none;
+  border-color: #4f46e5;
+}
+
+/* Row (city/state/zip) */
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row input {
+  flex: 1;
+}
+
+/* Upload box */
+.upload-box {
+  margin-top: 10px;
+  padding: 30px;
+  border: 2px dashed #c7d2fe;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  color: #4f46e5;
+  background: #eef2ff;
+  display: block;
+}
+
+.upload-box input {
+  display: none;
+}
+
+.upload-box:hover {
+  background: #e0e7ff;
+}
+
+/* Button tweaks */
+.full-width {
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* BIG Browse Search Bar */
+.browse-search-bar {
+  width: 100%;
+  padding: 22px;
+  font-size: 20px;
+  border-radius: 14px;
+  border: 1px solid #d1d5db;
+  margin-bottom: 16px;
+}
+
+/* BIG Location Input */
+.browse-location-input {
+  width: 100%;
+  padding: 18px;
+  font-size: 18px;
+  border-radius: 14px;
+  border: 1px solid #d1d5db;
+  margin-bottom: 28px;
+}
