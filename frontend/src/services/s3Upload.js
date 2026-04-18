@@ -9,7 +9,10 @@ export async function getPresignedUrls(labeledPhotos, jobId) {
   const res = await fetch(
     `${API_BASE}/presigned-urls?jobId=${jobId}&rooms=${rooms}`
   );
-  return res.json(); // { urls: { kitchen: "https://s3...", bedroom: "https://s3..." } }
+    console.log("Status:", res.status);           // see the actual status code
+    const data = await res.json();
+    console.log("Raw response:", data);           // see the actual response shape
+    return data;
 }
 
 // 2. uploadToS3 stays exactly the same — no changes needed
@@ -27,8 +30,7 @@ export async function uploadToS3(presignedUrl, file, onProgress) {
   });
 }
 
-// 3. rename triggerPipeline → startJob, match the expected shape
-export async function startJob(jobId, labeledPhotos, form) {
+export async function startJob(jobId, labeledPhotos, form, selectedPlatforms, credentials) {
   return fetch(`${API_BASE}/start-job`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -41,6 +43,8 @@ export async function startJob(jobId, labeledPhotos, form) {
         room: p.label.toLowerCase().replace(" ", "_"),
         s3Key: `${jobId}/photos/${p.label.toLowerCase().replace(" ", "_")}.jpg`,
       })),
+      platforms: selectedPlatforms,
+      credentials, // { reddit: { username, password }, ... }
     }),
   });
 }

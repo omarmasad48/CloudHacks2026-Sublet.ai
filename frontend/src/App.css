@@ -118,16 +118,6 @@ html, body, #root {
   background: #374151;
 }
 
-/* Page background */
-.form-page {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f4f6fb;
-  padding: 40px 20px;
-}
-
 /* Card */
 .form-card {
   background: white;
@@ -279,3 +269,103 @@ form input:focus {
   background: #eef2ff;
 }
 
+/* Two-panel layout */
+.create-page-layout {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+ 
+.create-page-layout .form-card {
+  flex: 1;
+}
+ 
+.platform-card {
+  width: 280px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 2rem;
+}
+ 
+/* Platform rows */
+.platform-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 1rem;
+}
+ 
+.platform-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+ 
+.platform-row:hover {
+  border-color: #aaa;
+  background: #fafafa;
+}
+ 
+.platform-selected {
+  border-color: #1D9E75;
+  background: #f0faf6;
+}
+ 
+.platform-icon {
+  font-size: 22px;
+}
+ 
+.platform-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+ 
+.platform-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+}
+ 
+.platform-subtitle {
+  font-size: 12px;
+  color: #888;
+}
+ 
+.platform-toggle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #aaa;
+  flex-shrink: 0;
+}
+ 
+.toggle-on {
+  background: #1D9E75;
+  border-color: #1D9E75;
+  color: white;
+}
+ 
+.platform-summary {
+  margin-top: 1.25rem;
+  font-size: 13px;
+  color: #888;
+  text-align: center;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+}
+ 
