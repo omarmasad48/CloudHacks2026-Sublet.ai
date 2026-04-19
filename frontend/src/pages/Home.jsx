@@ -5,46 +5,45 @@ export default function Home() {
 
   return (
     <div className="home-container">
-      {/* Header */}
-      <div className="hero">
-        <h1 className="hero-title">zotLeasing 🏡</h1>
-        <p className="hero-subtitle">
-          Create and explore apartment listings powered by AI
-        </p>
+      {/* Navbar */}
+      <div className="navbar">
+        <h1 className="logo">zotLeasing 🏡</h1>
       </div>
 
-      {/* Split sections */}
-      <div className="split-container">
-        {/* Create Section */}
-        <div
-          className="split left"
-          onClick={() => navigate("/create")}
-        >
-          <h2>Create Listings</h2>
-          <ul>
-            <li>Generate descriptions with AI</li>
-            <li>Save time writing listings</li>
-            <li>Highlight key amenities instantly</li>
-          </ul>
-          <button className="split-btn primary-btn">
-            Create New Listing
+      <div className="background-decor">
+        <div className="blob blob1"></div>
+        <div className="blob blob2"></div>
+      </div>
+      {/* Hero Section */}
+      <div className="hero">
+        <div className="hero-content">
+          <h2 className="hero-title">
+            Create apartment listings in seconds
+          </h2>
+          <p className="hero-subtitle">
+            Use AI to generate clean, professional listings without the hassle.
+          </p>
+
+          <button
+            className="primary-btn hero-cta"
+            onClick={() => navigate("/create")}
+          >
+            Get Started
           </button>
         </div>
-
-        {/* Browse Section */}
-        <div
-          className="split right"
-          onClick={() => navigate("/browse")}
-        >
-          <h2>Browse Listings</h2>
-          <ul>
-            <li>Explore available apartments</li>
-            <li>Compare listings easily</li>
-            <li>Find your next home faster</li>
-          </ul>
-          <button className="split-btn secondary-btn">
-            Browse Listings
-          </button>
+        <div className="hero-list">
+          <p className="hero-bullets">
+             • Automatically detects amenities and appliances from apartment images
+          </p>
+          <p className="hero-bullets">
+             • Adds context about the area surrounding your listing
+          </p>
+          <p className="hero-bullets">
+             • Uploads to other popular leasing sites
+          </p>
+          <p className="hero-bullets">
+             • Results generated in seconds!
+          </p>
         </div>
       </div>
     </div>

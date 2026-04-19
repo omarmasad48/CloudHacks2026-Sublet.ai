@@ -30,7 +30,7 @@ export async function uploadToS3(presignedUrl, file, onProgress) {
   });
 }
 
-export async function startJob(jobId, labeledPhotos, form, selectedPlatforms, credentials) {
+export async function startJob(jobId, labeledPhotos, form) {
   return fetch(`${API_BASE}/start-job`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -40,11 +40,8 @@ export async function startJob(jobId, labeledPhotos, form, selectedPlatforms, cr
       subleaseStart: form.dateStart,
       subleaseEnd: form.dateEnd,
       photos: labeledPhotos.map((p) => ({
-        room: p.label.toLowerCase().replace(" ", "_"),
         s3Key: `${jobId}/photos/${p.label.toLowerCase().replace(" ", "_")}.jpg`,
-      })),
-      platforms: selectedPlatforms,
-      credentials, // { reddit: { username, password }, ... }
+      }))
     }),
   });
 }

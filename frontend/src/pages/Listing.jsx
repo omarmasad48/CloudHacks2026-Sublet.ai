@@ -1,246 +1,214 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
-const STAGES = [
-  {
-    id: "upload",
-    label: "Photos uploaded to S3",
-    description: "Your room photos are stored and ready for analysis",
-  },
-  {
-    id: "vision",
-    label: "Vision analysis",
-    description: "AI analyzing each room photo for amenities and features",
-  },
-  {
-    id: "context",
-    label: "UCI context",
-    description: "Fetching commute times, nearby places, and comparable rent",
-  },
-  {
-    id: "generate",
-    label: "Generating listings",
-    description: "Writing platform-native listings for each site",
-  },
-  {
-    id: "post",
-    label: "Posting to platforms",
-    description: "Publishing your listing to selected platforms",
-  },
-];
+const POLL_URL = import.meta.env.POLL_URL;
 
-export default function Listing() {
+export default function ListingGeneration() {
   const { jobId } = useParams();
-  const [completedStages, setCompletedStages] = useState(["upload"]);
-  const [details, setDetails] = useState({
-    // vision details: what AI found per room
-    // context details: commute times, nearby places, rent estimate
-    // post details: links to posted listings
-  });
-  const [done, setDone] = useState(false);
-  const [listings, setListings] = useState(null);
-  const [wsConnected, setWsConnected] = useState(false);
+  const navigate = useNavigate();
+
+  const [loading, setLoading] = useState(true);
+  const [listing, setListing] = useState(null);
+  const [editMode, setEditMode] = useState(false);
 
   useEffect(() => {
-    // TEMP simulation — replace with WebSocket when Person 4 is ready
-    const stages = ["vision", "context", "generate", "post"];
-    const stageDetails = {
-      vision: [
-        "Bedroom: queen bed, desk, natural light, closet",
-        "Kitchen: stainless appliances, granite counters, dishwasher",
-        "Bathroom: updated fixtures, good condition",
-      ],
-      context: [
-        "12 min drive to UCI campus",
-        "8 min walk to Albertsons",
-        "Comparable rent in area: $1,650–$1,900/mo",
-      ],
-      generate: [
-        "Reddit listing written (casual tone)",
-        "Zillow listing written (formal tone)",
-        "Facebook listing written (punchy tone)",
-      ],
-      post: [
-        "Posted to r/UCI",
-        "Posted to Zillow",
-        "Posted to Facebook Marketplace",
-      ],
-    };
+  let intervalId;
+  const poll = async () => {
+  try {
+    console.log("poll start");
+    const res = await fetch(
+      `https://bepjz0ymka.execute-api.us-west-2.amazonaws.com/02/agent-result?jobId=${jobId}`
+    );
+    console.log("poll start 2");
 
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i >= stages.length) {
-        clearInterval(interval);
-        setDone(true);
-        setListings({
-          reddit: "Hey r/UCI! Got a cozy sublease available Aug–Sep near campus. 1BR with full kitchen, granite counters, stainless appliances. 12 min drive to UCI. DM for details!",
-          zillow: "Spacious one-bedroom sublease available August 1 – September 30. Features updated kitchen with stainless steel appliances and granite countertops. 12-minute commute to UC Irvine. Contact for showing.",
-          facebook: "🏠 Sublease available NOW near UCI! Fully furnished bedroom, modern kitchen, great location. $1,750/mo. Aug–Sep only. Message me!",
-        });
-        return;
-      }
-      const stage = stages[i];
-      setCompletedStages((prev) => [...prev, stage]);
-      setDetails((prev) => ({
-        ...prev,
-        [stage]: stageDetails[stage],
-      }));
-      i++;
-    }, 2500);
+    const result = await res.json().catch(() => null);
 
-    return () => clearInterval(interval);
+    if (!result) return;
 
-    // REAL WebSocket implementation (uncomment when Person 4 is ready):
-    // const ws = new WebSocket(`${import.meta.env.VITE_WS_URL}?jobId=${jobId}`);
-    // setWsConnected(true);
-    // ws.onmessage = (event) => {
-    //   const msg = JSON.parse(event.data);
-    //   setCompletedStages((prev) =>
-    //     prev.includes(msg.stage) ? prev : [...prev, msg.stage]
-    //   );
-    //   if (msg.detail) {
-    //     setDetails((prev) => ({
-    //       ...prev,
-    //       [msg.stage]: [...(prev[msg.stage] || []), msg.detail],
-    //     }));
-    //   }
-    //   if (msg.done) {
-    //     setDone(true);
-    //     setListings(msg.listings);
-    //   }
-    // };
-    // ws.onerror = (err) => console.error("WebSocket error:", err);
-    // return () => ws.close();
-  }, [jobId]);
+    console.log("RAW RESULT:", result);
 
-  const getStatus = (stageId) => {
-    if (completedStages.includes(stageId)) return "done";
-    const stageIds = STAGES.map((s) => s.id);
-    const lastCompleted = completedStages[completedStages.length - 1];
-    const lastIdx = stageIds.indexOf(lastCompleted);
-    const thisIdx = stageIds.indexOf(stageId);
-    if (thisIdx === lastIdx + 1) return "active";
-    return "pending";
+    if (result.status === "complete") {
+
+      const data = result.data;
+      const profile = data.propertyProfile;
+
+      const bedrooms = profile?.bedrooms;
+      const bathrooms = profile?.bathrooms;
+      const furnished = profile?.furnished;
+
+      console.log(bedrooms);
+      console.log(bathrooms);
+      console.log(furnished);
+
+      const title = `${bedrooms}BR ${bathrooms}BA ${
+          furnished ? "Furnished " : ""
+      }Apartment`;
+
+      setListing({
+        title,
+        address: data.contextResult?.address?.formatted_address || "",
+        price: "$TBD",
+        description: "Auto-generated listing based on property and nearby context.",
+
+        // convert nearby_places → features list
+        features:
+        data.contextResult?.nearby_places?.map(
+            (place) => `${place.name} (${place.type})`
+        ) || [],
+    });
+      setLoading(false);
+      clearInterval(intervalId);
+    }
+    else if (result.status === "processing" || result.status === "proceeding") {
+      console.log("Still processing... continuing to poll");
+      return; // just exit this poll cycle
+    }
+  } catch (err) {
+    console.error("Polling error:", err);
+  }
   };
 
-  const statusIcon = (status) => {
-    if (status === "done") return "✓";
-    if (status === "active") return "⟳";
-    return "◯";
+  // run immediately once
+  console.log("1st poll");
+  poll();
+
+  // then every 3 seconds
+  intervalId = setInterval(poll, 3000);
+
+  return () => clearInterval(intervalId);
+}, [jobId]);
+  const handleChange = (field, value) => {
+    setListing((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
-  const statusColor = (status) => {
-    if (status === "done") return "#1D9E75";
-    if (status === "active") return "#111";
-    return "#bbb";
+  const handleConfirm = () => {
+    localStorage.setItem("finalListing", JSON.stringify(listing));
+    navigate("/post");
   };
 
   return (
-    <div className="form-page">
-      <div className="form-card" style={{ maxWidth: "640px" }}>
+    <div className="page-container">
+      <div className="card">
 
-        <h2>Generating Your Listing</h2>
-        <p className="subtitle">
-          {done ? "Your listing is live! 🎉" : "Sit tight while we handle everything..."}
-        </p>
-
-        <p style={{ fontSize: "11px", color: "#aaa", fontFamily: "monospace", marginBottom: "1.5rem" }}>
-          Job ID: {jobId}
-        </p>
-
-        {/* Pipeline stages */}
-        <div>
-          {STAGES.map((stage) => {
-            const status = getStatus(stage.id);
-            return (
-              <div key={stage.id} style={{ marginBottom: "1rem" }}>
-
-                {/* Stage row */}
-                <div style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  padding: "12px 0",
-                  borderBottom: "1px solid #f0f0f0",
-                }}>
-                  <span style={{
-                    fontSize: "16px",
-                    width: "24px",
-                    textAlign: "center",
-                    color: statusColor(status),
-                    animation: status === "active" ? "spin 1s linear infinite" : "none",
-                  }}>
-                    {statusIcon(status)}
-                  </span>
-                  <div style={{ flex: 1 }}>
-                    <p style={{
-                      margin: 0,
-                      fontWeight: status === "active" ? "600" : "400",
-                      color: statusColor(status),
-                      fontSize: "15px",
-                    }}>
-                      {stage.label}
-                    </p>
-                    {status === "active" && (
-                      <p style={{ margin: 0, fontSize: "12px", color: "#888" }}>
-                        {stage.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Per-stage details */}
-                {details[stage.id] && (
-                  <div style={{ paddingLeft: "36px", paddingTop: "6px", paddingBottom: "4px" }}>
-                    {details[stage.id].map((d, i) => (
-                      <p key={i} style={{
-                        fontSize: "13px",
-                        color: "#555",
-                        margin: "3px 0",
-                      }}>
-                        → {d}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Final generated listings */}
-        {done && listings && (
-          <div style={{ marginTop: "2rem" }}>
-            <h3 style={{ marginBottom: "1rem" }}>Your Listings</h3>
-            {Object.entries(listings).map(([platform, text]) => (
-              <div key={platform} style={{
-                marginBottom: "1rem",
-                padding: "1rem",
-                border: "1px solid #e0e0e0",
-                borderRadius: "10px",
-              }}>
-                <p style={{
-                  fontWeight: "600",
-                  marginBottom: "8px",
-                  textTransform: "capitalize",
-                  color: "#111",
-                }}>
-                  {platform === "reddit" ? "🤖 Reddit" : platform === "zillow" ? "🏠 Zillow" : "📘 Facebook"}
-                </p>
-                <p style={{
-                  fontSize: "14px",
-                  color: "#444",
-                  whiteSpace: "pre-wrap",
-                  lineHeight: "1.6",
-                  margin: 0,
-                }}>
-                  {text}
-                </p>
-              </div>
-            ))}
+        {/* LOADING STATE */}
+        {loading ? (
+          <div className="loading-state">
+            <h2 className="subtitle">Generating your listing</h2>
+            <div className="spinner" />
+            <p className="subtitle">
+              Our AI is writing your optimized rental listing...
+            </p>
           </div>
-        )}
+        ) : (
+          <>
+            {/* HEADER ACTIONS */}
+            <div className="top-actions">
+              <button
+                className="back-btn"
+                onClick={() => navigate(-1)}
+              >
+                ← Back
+              </button>
 
+              <button
+                className="edit-btn"
+                onClick={() => setEditMode(!editMode)}
+              >
+                {editMode ? "Preview" : "Edit"}
+              </button>
+            </div>
+
+            {/* TITLE */}
+            {editMode ? (
+              <input
+                className="edit-input title-input"
+                value={listing.title}
+                onChange={(e) => handleChange("title", e.target.value)}
+              />
+            ) : (
+              <h2 className = "subtitle">{listing.title}</h2>
+            )}
+
+            {/* ADDRESS */}
+            {editMode ? (
+              <input
+                className="edit-input"
+                value={listing.address}
+                onChange={(e) => handleChange("address", e.target.value)}
+              />
+            ) : (
+              <p className="subtitle">{listing.address}</p>
+            )}
+
+            {/* PRICE */}
+            {editMode ? (
+              <input
+                className="edit-input"
+                value={listing.price}
+                onChange={(e) => handleChange("price", e.target.value)}
+              />
+            ) : (
+              <p className="price">{listing.price}</p>
+            )}
+
+            {/* DESCRIPTION */}
+            <div style={{ marginTop: "20px" }}>
+              <h3>Description</h3>
+
+              {editMode ? (
+                <textarea
+                  className="edit-textarea"
+                  value={listing.description}
+                  onChange={(e) =>
+                    handleChange("description", e.target.value)
+                  }
+                />
+              ) : (
+                <p>{listing.description}</p>
+              )}
+            </div>
+
+            {/* FEATURES */}
+            <div style={{ marginTop: "20px" }}>
+              <h3>Features</h3>
+
+              {editMode ? (
+                <textarea
+                  className="edit-textarea"
+                  value={listing.features.join("\n")}
+                  onChange={(e) =>
+                    handleChange(
+                      "features",
+                      e.target.value.split("\n")
+                    )
+                  }
+                />
+              ) : (
+                <ul>
+                  {listing.features.map((f, i) => (
+                    <li key={i}>{f}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* ACTION BUTTONS */}
+            <div className="button-row">
+              <button
+                className="primary-btn confirm-btn"
+                onClick={handleConfirm}
+              >
+                Confirm Listing
+              </button>
+            </div>
+
+            
+
+          </>
+        )}
       </div>
     </div>
   );

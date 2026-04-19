@@ -2,19 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPresignedUrls, uploadToS3, startJob } from "../services/s3Upload";
 
-const PLATFORMS = [
-  { id: "reddit", name: "Reddit", subtitle: "r/UCI", icon: "🤖" },
-  { id: "zillow", name: "Zillow", subtitle: "Zillow listing", icon: "🏠" },
-  { id: "facebook", name: "Facebook", subtitle: "Marketplace", icon: "📘" },
-  { id: "craigslist", name: "Craigslist", subtitle: "Housing section", icon: "📋" },
-];
-
 export default function Create() {
   const navigate = useNavigate();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState({});
   const [labeledPhotos, setLabeledPhotos] = useState([]);
-  const [selectedPlatforms, setSelectedPlatforms] = useState([]);
 
   const [form, setForm] = useState({
     address: "", city: "", state: "", zip: "",
@@ -22,15 +14,7 @@ export default function Create() {
     dateStart: "", dateEnd: "",
   });
 
-  const [credentials, setCredentials] = useState({});
-// stores { reddit: { username: "", password: "" }, ... }
 
-  const handleCredentialChange = (platformId, field, value) => {
-    setCredentials((prev) => ({
-      ...prev,
-      [platformId]: { ...prev[platformId], [field]: value },
-    }));
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -46,17 +30,10 @@ export default function Create() {
     e.target.value = "";
   };
 
-  const togglePlatform = (id) => {
-    setSelectedPlatforms((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
-    );
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("Photos ready to upload:", labeledPhotos);
     console.log("Form data:", form);
-    console.log("Platforms:", selectedPlatforms);
     if (!labeledPhotos.length) return;
     setUploading(true);
 
@@ -75,7 +52,7 @@ export default function Create() {
         })
       );
 
-      await startJob(jobId, labeledPhotos, form, selectedPlatforms, credentials);
+      await startJob(jobId, labeledPhotos, form);
       navigate(`/listing/${jobId}`);
     } catch (err) {
       console.error("Upload failed:", err);
@@ -148,71 +125,23 @@ export default function Create() {
           </label>
 
           <div className="button-row">
-            <button type="submit" className="primary-btn create-btn" disabled={uploading}>
+            <button
+              type="submit"
+              className="primary-btn create-btn"
+              disabled={uploading}
+            >
               {uploading ? "Uploading..." : "Generate Listing"}
             </button>
-            <button type="button" className="secondary-btn back-btn-inline" onClick={() => navigate("/")}>
+
+            <button
+              type="button"
+              className="secondary-btn back-btn-inline"
+              onClick={() => navigate("/")}
+            >
               Back Home
             </button>
           </div>
         </form>
-      </div>
-
-      {/* RIGHT: platform selector */}
-      <div className="form-card platform-card">
-        <h2>Post To</h2>
-        <p className="subtitle">Select where you want your listing published.</p>
-
-        <div className="platform-list">
-          {PLATFORMS.map((platform) => {
-            const selected = selectedPlatforms.includes(platform.id);
-            return (
-              <div key={platform.id}>
-                <div
-                  className={`platform-row ${selected ? "platform-selected" : ""}`}
-                  onClick={() => togglePlatform(platform.id)}
-                >
-                  <span className="platform-icon">{platform.icon}</span>
-                  <div className="platform-info">
-                    <span className="platform-name">{platform.name}</span>
-                    <span className="platform-subtitle">{platform.subtitle}</span>
-                  </div>
-                  <div className={`platform-toggle ${selected ? "toggle-on" : ""}`}>
-                    {selected ? "✓" : "+"}
-                  </div>
-                </div>
-
-                {/* Credentials — only show when selected */}
-                {selected && (
-                  <div style={{ padding: "10px 12px", borderLeft: "3px solid #1D9E75", marginBottom: "8px" }}>
-                    <input
-                      type="text"
-                      placeholder={`${platform.name} username`}
-                      value={credentials[platform.id]?.username || ""}
-                      onChange={(e) => handleCredentialChange(platform.id, "username", e.target.value)}
-                      onClick={(e) => e.stopPropagation()}
-                      style={{ marginBottom: "6px" }}
-                    />
-                    <input
-                      type="password"
-                      placeholder={`${platform.name} password`}
-                      value={credentials[platform.id]?.password || ""}
-                      onChange={(e) => handleCredentialChange(platform.id, "password", e.target.value)}
-                      onClick={(e) => e.stopPropagation()}
-                      style={{ marginBottom: "0" }}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="platform-summary">
-          {selectedPlatforms.length === 0
-            ? "No platforms selected"
-            : `Posting to ${selectedPlatforms.length} platform${selectedPlatforms.length > 1 ? "s" : ""}`}
-        </div>
       </div>
 
     </div>
