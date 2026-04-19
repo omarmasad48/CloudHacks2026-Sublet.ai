@@ -32,6 +32,30 @@ export default function Post() {
         navigate("/links");
     };
 
+    const handleCopyListing = async () => {
+      if (!listing) return;
+
+      const text = `
+      🏠 ${listing.title}
+      📍 ${listing.address}
+
+      ${listing.furnished ? "✓ Furnished\n" : ""}
+
+      AMENITIES:
+      ${(listing.amenities || []).join("\n")}
+
+      NEARBY:
+      ${(listing.features || []).join("\n")}
+        `.trim();
+
+        try {
+          await navigator.clipboard.writeText(text);
+          alert("Listing copied to clipboard!");
+        } catch (err) {
+          console.error("Copy failed:", err);
+        }
+    };
+
   useEffect(() => {
     const saved = localStorage.getItem("finalListing");
 
@@ -71,14 +95,20 @@ export default function Post() {
     <div className="form-card">
       <h2 className="subtitle">{listing.title}</h2>
       <p className="subtitle">{listing.address}</p>
-      <p className="price">{listing.price}</p>
+      {listing.furnished && (
+        <p style={{ color: "#1D9E75", fontWeight: 600 }}>✓ Furnished</p>
+      )}
 
-      <h3>Description</h3>
-      <p>{listing.description}</p>
-
-      <h3>Features</h3>
+      <h3>Amenities</h3>
       <ul>
-        {(listing.features || []).map((f, i) => (
+        {(listing.amenities || []).slice(0, 6).map((a, i) => (
+          <li key={i}>{a}</li>
+        ))}
+      </ul>
+
+      <h3>Nearby</h3>
+      <ul>
+        {(listing.features || []).slice(0, 5).map((f, i) => (
           <li key={i}>{f}</li>
         ))}
       </ul>
@@ -86,101 +116,18 @@ export default function Post() {
       {/* Button INSIDE card */}
       <div className="button-row">
         <button
-          className="primary-btn"
-          onClick={() => {
-            handlePost(listing, selectedPlatforms, credentials);
-          }}
+          className="secondary-btn back-btn-inline"
+          onClick={() => navigate("/")}
         >
-          Post Listing
+          Home
         </button>
-      </div>
-    </div>
 
-    {/* RIGHT: Platform Selector */}
-    <div className="form-card platform-card">
-      <h2>Post To</h2>
-      <p className="subtitle">
-        Select where you want your listing published.
-      </p>
-
-      <div className="platform-list">
-        {PLATFORMS.map((platform) => {
-          const selected = selectedPlatforms.includes(platform.id);
-
-          return (
-            <div key={platform.id}>
-              <div
-                className={`platform-row ${
-                  selected ? "platform-selected" : ""
-                }`}
-                onClick={() => togglePlatform(platform.id)}
-              >
-                <span className="platform-icon">
-                  {platform.icon}
-                </span>
-
-                <div className="platform-info">
-                  <span className="platform-name">
-                    {platform.name}
-                  </span>
-                  <span className="platform-subtitle">
-                    {platform.subtitle}
-                  </span>
-                </div>
-
-                <div
-                  className={`platform-toggle ${
-                    selected ? "toggle-on" : ""
-                  }`}
-                >
-                  {selected ? "✓" : "+"}
-                </div>
-              </div>
-
-              {selected && (
-                <div className="credentials-box">
-                  <input
-                    type="text"
-                    className="platform-input"
-                    placeholder={`${platform.name} username`}
-                    value={credentials[platform.id]?.username || ""}
-                    onChange={(e) =>
-                      handleCredentialChange(
-                        platform.id,
-                        "username",
-                        e.target.value
-                      )
-                    }
-                    onClick={(e) => e.stopPropagation()}
-                  />
-
-                  <input
-                    type="password"
-                    className="platform-input"
-                    placeholder={`${platform.name} password`}
-                    value={credentials[platform.id]?.password || ""}
-                    onChange={(e) =>
-                      handleCredentialChange(
-                        platform.id,
-                        "password",
-                        e.target.value
-                      )
-                    }
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="platform-summary">
-        {selectedPlatforms.length === 0
-          ? "No platforms selected"
-          : `Posting to ${selectedPlatforms.length} platform${
-              selectedPlatforms.length > 1 ? "s" : ""
-            }`}
+        <button
+          className="primary-btn"
+          onClick={handleCopyListing}
+        >
+          Copy Listing
+        </button>
       </div>
     </div>
   </div>

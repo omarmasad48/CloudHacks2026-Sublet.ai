@@ -47,9 +47,8 @@ export default function ListingGeneration() {
       setListing({
         title,
         address: data.contextResult?.address?.formatted_address || "",
-        price: "$TBD",
-        description: "Auto-generated listing based on property and nearby context.",
-
+        amenities: data.propertyProfile?.amenities || [],
+        furnished: data.propertyProfile?.furnished ?? false,
         // convert nearby_places → features list
         features:
         data.contextResult?.nearby_places?.map(
@@ -143,31 +142,29 @@ export default function ListingGeneration() {
               <p className="subtitle">{listing.address}</p>
             )}
 
-            {/* PRICE */}
-            {editMode ? (
-              <input
-                className="edit-input"
-                value={listing.price}
-                onChange={(e) => handleChange("price", e.target.value)}
-              />
-            ) : (
-              <p className="price">{listing.price}</p>
+            {/* FURNISHED */}
+            {listing.furnished && (
+              <p style={{ color: "#1D9E75", fontWeight: 600 }}>✓ Furnished</p>
             )}
 
-            {/* DESCRIPTION */}
+            {/* AMENITIES */}
             <div style={{ marginTop: "20px" }}>
-              <h3>Description</h3>
+              <h3>Amenities</h3>
 
               {editMode ? (
                 <textarea
                   className="edit-textarea"
-                  value={listing.description}
+                  value={(listing.amenities || []).join("\n")}
                   onChange={(e) =>
-                    handleChange("description", e.target.value)
+                    handleChange("amenities", e.target.value.split("\n"))
                   }
                 />
               ) : (
-                <p>{listing.description}</p>
+                <ul>
+                  {(listing.amenities || []).slice(0, 5).map((a, i) => (
+                    <li key={i}>{a}</li>
+                  ))}
+                </ul>
               )}
             </div>
 
@@ -188,7 +185,7 @@ export default function ListingGeneration() {
                 />
               ) : (
                 <ul>
-                  {listing.features.map((f, i) => (
+                  {listing.features.slice(0, 5).map((f, i) => (
                     <li key={i}>{f}</li>
                   ))}
                 </ul>

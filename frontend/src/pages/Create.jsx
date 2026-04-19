@@ -6,7 +6,7 @@ export default function Create() {
   const navigate = useNavigate();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState({});
-  const [labeledPhotos, setLabeledPhotos] = useState([]);
+  const [photos, setPhotos] = useState([]);
 
   const [form, setForm] = useState({
     address: "", city: "", state: "", zip: "",
@@ -14,45 +14,40 @@ export default function Create() {
     dateStart: "", dateEnd: "",
   });
 
-
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
 
   const handleFileChange = (e) => {
-    const files = Array.from(e.target.files).map((file) => ({
-      file,
-      label: "Bedroom",
-    }));
-    setLabeledPhotos((prev) => [...prev, ...files]);
+    const files = Array.from(e.target.files).map((file) => ({ file }));
+    setPhotos((prev) => [...prev, ...files]);
     e.target.value = "";
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Photos ready to upload:", labeledPhotos);
-    console.log("Form data:", form);
-    if (!labeledPhotos.length) return;
+    if (!photos.length) return;
     setUploading(true);
 
     try {
       const jobId = crypto.randomUUID();
-      const { urls } = await getPresignedUrls(labeledPhotos, jobId);
-      console.log("Presigned URL response:", urls);
+
+      // Photos are named photo_0, photo_1, etc. — no room labels
+      const photoKeys = photos.map((_, i) => `photo_${i}`);
+
+      const { urls } = await getPresignedUrls(photoKeys, jobId);
 
       await Promise.all(
-        labeledPhotos.map((photo) => {
-          const roomKey = photo.label.toLowerCase().replace(" ", "_");
-          const url = urls[roomKey];
+        photos.map((photo, i) => {
+          const url = urls[`photo_${i}`];
           return uploadToS3(url, photo.file, (pct) =>
-            setProgress((prev) => ({ ...prev, [photo.file.name]: pct }))
+            setProgress((prev) => ({ ...prev, [i]: pct }))
           );
         })
       );
 
-      await startJob(jobId, labeledPhotos, form);
+      await startJob(jobId, photoKeys, form);
       navigate(`/listing/${jobId}`);
     } catch (err) {
       console.error("Upload failed:", err);
@@ -63,8 +58,6 @@ export default function Create() {
 
   return (
     <div className="create-page-layout">
-
-      {/* LEFT: existing form */}
       <div className="form-card">
         <h2>Create a Listing</h2>
         <p className="subtitle">Fill in the details and let AI generate your listing.</p>
@@ -96,24 +89,24 @@ export default function Create() {
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              const files = Array.from(e.dataTransfer.files).map((file) => ({ file, label: "Bedroom" }));
-              setLabeledPhotos((prev) => [...prev, ...files]);
+              const files = Array.from(e.dataTransfer.files).map((file) => ({ file }));
+              setPhotos((prev) => [...prev, ...files]);
             }}
           >
-            <input type="file" multiple onChange={handleFileChange} />
-            {labeledPhotos.length === 0 ? (
+            <input type="file" multiple accept="image/*" onChange={handleFileChange} />
+            {photos.length === 0 ? (
               <span>Click to upload or drag images here</span>
             ) : (
               <div className="photo-preview-grid">
-                {labeledPhotos.map((photo, i) => (
+                {photos.map((photo, i) => (
                   <div key={i} className="photo-preview-card">
-                    <img src={URL.createObjectURL(photo.file)} alt={photo.label} />
+                    <img src={URL.createObjectURL(photo.file)} alt={`Photo ${i + 1}`} />
                     <button
                       type="button"
                       className="delete-photo-btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setLabeledPhotos((prev) => prev.filter((_, idx) => idx !== i));
+                        setPhotos((prev) => prev.filter((_, idx) => idx !== i));
                       }}
                     >
                       ✕
@@ -125,25 +118,15 @@ export default function Create() {
           </label>
 
           <div className="button-row">
-            <button
-              type="submit"
-              className="primary-btn create-btn"
-              disabled={uploading}
-            >
+            <button type="submit" className="primary-btn create-btn" disabled={uploading}>
               {uploading ? "Uploading..." : "Generate Listing"}
             </button>
-
-            <button
-              type="button"
-              className="secondary-btn back-btn-inline"
-              onClick={() => navigate("/")}
-            >
+            <button type="button" className="secondary-btn back-btn-inline" onClick={() => navigate("/")}>
               Back Home
             </button>
           </div>
         </form>
       </div>
-
     </div>
   );
 }

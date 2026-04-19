@@ -7,7 +7,7 @@ export default function Home() {
     <div className="home-container">
       {/* Navbar */}
       <div className="navbar">
-        <h1 className="logo">zotLeasing 🏡</h1>
+        <h1 className="logo">Sublet.ai 🏡</h1>
       </div>
 
       <div className="background-decor">
@@ -39,7 +39,7 @@ export default function Home() {
              • Adds context about the area surrounding your listing
           </p>
           <p className="hero-bullets">
-             • Uploads to other popular leasing sites
+             • Create copy-and-pasteable-listings for any website
           </p>
           <p className="hero-bullets">
              • Results generated in seconds!
