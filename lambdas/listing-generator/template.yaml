@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 60
+    MemorySize: 256
+    Environment:
+      Variables:
+        S3_BUCKET: !Ref S3Bucket
+        BEDROCK_AGENT_ID: !Ref BedrockAgentId
+        BEDROCK_AGENT_ALIAS_ID: !Ref BedrockAgentAliasId
+
+Parameters:
+  S3Bucket:
+    Type: String
+    Description: Name of the zotsublet-jobs S3 bucket
+  BedrockAgentId:
+    Type: String
+    Description: Bedrock Agent ID for the listing generator
+  BedrockAgentAliasId:
+    Type: String
+    Description: Bedrock Agent Alias ID for the listing generator
+
+Resources:
+  ListingGeneratorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: zotleasing-listing-generator
+      Handler: handler.handler
+      CodeUri: .
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref S3Bucket
+        - S3WritePolicy:
+            BucketName: !Ref S3Bucket
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeAgent
+              Resource: "*"
+
+Outputs:
+  ListingGeneratorArn:
+    Description: ARN of the Listing Generator Lambda
+    Value: !GetAtt ListingGeneratorFunction.Arn
+    Export:
+      Name: ZotLeasing-ListingGeneratorArn
