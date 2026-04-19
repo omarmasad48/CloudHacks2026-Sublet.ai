@@ -49,8 +49,8 @@ def _generate_listings(job_id, address, sublease_start, sublease_end,
         suggested = uci_context["pricing"]["suggestedPrice"]
         price_display = f"${suggested:,}/mo"
 
-    input_text = f"""Generate three sublease listings using the data below.
-Return a JSON object with keys: "reddit", "zillow", "findmyplace".
+    input_text = f"""Generate two sublease listings using the data below.
+Return a JSON object with keys: "reddit", "roomies".
 
 ADDRESS: {address}
 SUBLEASE PERIOD: {sublease_start} to {sublease_end}
@@ -88,7 +88,7 @@ UCI CONTEXT:
 
 
 def _validate_listings(listings):
-    required = {"reddit", "zillow", "findmyplace"}
+    required = {"reddit", "roomies"}
     missing = required - set(listings.keys())
     if missing:
         raise ValueError(f"Agent response missing platform keys: {missing}")
