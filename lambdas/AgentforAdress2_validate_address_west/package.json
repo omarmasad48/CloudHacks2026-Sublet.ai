@@ -1,0 +1,10 @@
+{
+  "name": "address-intelligence-lambda",
+  "version": "1.0.0",
+  "description": "Lambda tool for Address Intelligence Agent — ZotLeasing",
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.0.0"
+  }
+}
