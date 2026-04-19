@@ -161,7 +161,7 @@ export default function ListingGeneration() {
                 />
               ) : (
                 <ul>
-                  {(listing.amenities || []).slice(0, 5).map((a, i) => (
+                  {(listing.amenities || []).slice(0, 9).map((a, i) => (
                     <li key={i}>{a}</li>
                   ))}
                 </ul>
@@ -185,8 +185,8 @@ export default function ListingGeneration() {
                 />
               ) : (
                 <ul>
-                  {listing.features.slice(0, 5).map((f, i) => (
-                    <li key={i}>{f}</li>
+                  {listing.features.map((f, i) => (
+                    <li key={i}>{f.replace(/_/g, ' ')}</li>
                   ))}
                 </ul>
               )}

@@ -101,15 +101,15 @@ export default function Post() {
 
       <h3>Amenities</h3>
       <ul>
-        {(listing.amenities || []).slice(0, 6).map((a, i) => (
+        {(listing.amenities || []).slice(0, 9).map((a, i) => (
           <li key={i}>{a}</li>
         ))}
       </ul>
 
       <h3>Nearby</h3>
       <ul>
-        {(listing.features || []).slice(0, 5).map((f, i) => (
-          <li key={i}>{f}</li>
+        {(listing.features || []).map((f, i) => (
+          <li key={i}>{f.replace(/_/g, ' ')}</li>
         ))}
       </ul>
 
