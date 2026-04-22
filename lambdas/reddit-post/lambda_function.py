@@ -27,7 +27,7 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 BROWSER_USE_API_KEY = "REDACTED_API_KEY"
-PROFILE_ID = "726bc5cd-13e2-489a-9283-73530ef88ccc"
+PROFILE_ID = "YOUR_BROWSER_USE_PROFILE_ID"
 BASE_URL = "https://api.browser-use.com/api/v3"
 
 HEADERS = {
